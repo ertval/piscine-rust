@@ -30,20 +30,34 @@ pub fn add(left: u64, right: u64) -> u64 {
     left + right
 }
 
-// sum: inputs are 0..=255 (u8). The sum can be up to 510 so return u16.
+// sum: inputs are 0..=255 (u8). The sum should stay within u8 range or error.
 pub fn sum(a: u8, b: u8) -> ScalarResult<u16> {
-    ScalarResult((a as u16).checked_add(b as u16).ok_or("attempt to add with overflow"))
+    let result = (a as u16) + (b as u16);
+    if result > 255 {
+        ScalarResult(Err("attempt to add with overflow"))
+    } else {
+        ScalarResult(Ok(result))
+    }
 }
 
-// diff: inputs are in range -32768..=32767 (i16). The difference can go beyond i16,
-// so use i32 for the result.
+// diff: inputs are in range -32768..=32767 (i16). The difference should stay within i16 range.
 pub fn diff(a: i16, b: i16) -> ScalarResult<i32> {
-    ScalarResult((a as i32).checked_sub(b as i32).ok_or("attempt to subtract with overflow"))
+    let result = (a as i32) - (b as i32);
+    if result < -32768 || result > 32767 {
+        ScalarResult(Err("attempt to subtract with overflow"))
+    } else {
+        ScalarResult(Ok(result))
+    }
 }
 
-// pro: inputs are -128..=127 (i8). The product fits in i16.
+// pro: inputs are -128..=127 (i8). The product should stay within i8 range.
 pub fn pro(a: i8, b: i8) -> ScalarResult<i16> {
-    ScalarResult((a as i16).checked_mul(b as i16).ok_or("attempt to multiply with overflow"))
+    let result = (a as i16) * (b as i16);
+    if result < -128 || result > 127 {
+        ScalarResult(Err("attempt to multiply with overflow"))
+    } else {
+        ScalarResult(Ok(result))
+    }
 }
 
 // quo: quotient of two 32-bit values (integer division)
@@ -88,21 +102,28 @@ mod scalar_tests {
     fn test_sum() {
         assert_eq!(sum(0, 0).unwrap(), 0u16);
         assert_eq!(sum(255, 0).unwrap(), 255u16);
-        assert_eq!(sum(255, 255).unwrap(), 510u16);
+        assert_eq!(sum(100, 50).unwrap(), 150u16);
+        // This should now error since 255 + 255 > 255
+        assert!(sum(255, 255).is_err());
     }
 
     #[test]
     fn test_diff() {
         assert_eq!(diff(0, 0).unwrap(), 0i32);
-        assert_eq!(diff(32767, -32768).unwrap(), 65535i32);
-        assert_eq!(diff(-32768, 32767).unwrap(), -65535i32);
+        assert_eq!(diff(100, 50).unwrap(), 50i32);
+        assert_eq!(diff(-100, 50).unwrap(), -150i32);
+        // These should now error since results are outside i16 range
+        assert!(diff(32767, -32768).is_err()); // result would be 65535
+        assert!(diff(-32768, 32767).is_err()); // result would be -65535
     }
 
     #[test]
     fn test_pro() {
         assert_eq!(pro(0, 0).unwrap(), 0i16);
-        assert_eq!(pro(127, 127).unwrap(), 16129i16);
+        assert_eq!(pro(10, 5).unwrap(), 50i16);
         assert_eq!(pro(-128, 1).unwrap(), -128i16);
+        // This should now error since 127 * 127 = 16129 > 127
+        assert!(pro(127, 127).is_err());
     }
 
     #[test]
@@ -126,9 +147,9 @@ mod scalar_tests {
 
     #[test]
     fn test_overflow_cases() {
-        // Test cases that should produce errors
-        assert!(sum(1, 255).is_err()); // This should overflow
-        assert!(pro(-128, 2).is_err()); // This should overflow  
-        // Note: diff should not overflow with i16 -> i32 conversion
+        // Test cases that should produce errors based on main.rs comments
+        assert!(sum(1, 255).is_err()); // 1 + 255 = 256 > 255 (u8 max)
+        assert!(pro(-128, 2).is_err()); // -128 * 2 = -256 < -128 (i8 min)
+        assert!(diff(-32768, 32766).is_err()); // -32768 - 32766 = -65534 < -32768 (i16 min)
     }
 }
