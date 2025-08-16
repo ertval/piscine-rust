@@ -63,14 +63,3 @@ cargo clippy     # run lints (install with `rustup component add clippy`)
 
 Notes
 -----
-
-- Each crate is intentionally minimal and independent. If you prefer a workspace layout, I can add a top-level `Cargo.toml` with a `[workspace]` table.
-- If you'd like tests, CI (GitHub Actions), or additional examples for a particular crate, tell me which one and I'll add them.
-
----
-
-If you'd like, I can also:
-
-- add a top-level workspace `Cargo.toml` so you can build all crates from the root,
-- add a small script to run all example mains,
-- or add GitHub Actions to run `cargo test` for each crate.
