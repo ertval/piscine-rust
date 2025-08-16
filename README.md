@@ -1,25 +1,34 @@
-```markdown
 # piscine-rust
 
 Collection of small, self-contained Rust exercise crates used for learning and practice.
 
-Repository layout (each folder is a standalone crate):
+Repository layout (each folder is a standalone crate)
+---------------------------------------------------
 
-- `fibonacci2/` — fibonacci example (library + small binary example).
-- `find_factorial/` — factorial examples.
-- `groceries/` — small collection example.
-- `looping/` — looping exercises.
-- `reverse_string/` — reverse a string example.
-- `scalar/` — scalar exercises.
-- `speed_transformation/` — speed conversion examples.
-- `temperature_conv/` — temperature conversion examples.
-- `matrix_transposition/` — 2x2 matrix transpose exercise.
-- `division_and_remainder/` — integer division + remainder exercise.
-- `tuples_refs/` — tuple struct and accessors exercise.
-- `borrow/` — borrowing example (`str_len`).
-- `doubtful/` — mutable borrow example (append `?` to a String).
+The repo contains several small example crates. Notable crates include:
+
+- `arrange_it/` — reorder words based on embedded position digits
+- `armstrong_number/` — Armstrong number checker
+- `borrow/` — borrowing example (`str_len`)
+- `borrow_me_the_reference/` — process backspace/delete markers and simple operations
+- `copy/` — ownership examples for numbers, strings, and vectors
+- `doubtful/` — mutable borrow example (append `?` to a String)
+- `division_and_remainder/` — integer division + remainder exercise
+- `fibonacci2/` — fibonacci example (library + small binary example)
+- `find_factorial/` — factorial examples
+- `groceries/` — small collection example
+- `looping/` — looping exercises
+- `matrix_transposition/` — 2x2 matrix transpose exercise
+- `name_initials/` — produce formatted initials from full names
+- `string_literals/` — string helper examples
+- `speed_transformation/` — speed conversion examples
+- `temperature_conv/` — temperature conversion examples
+- `tic_tac_toe/` — tic-tac-toe result checker
+- `to_url/` — replace spaces with `%20`
+- `tuples_refs/` — tuple struct and accessors exercise
 
 Quick start
+-----------
 
 Prerequisites
 
@@ -30,78 +39,22 @@ Build and run a crate
 From the repository root, change into the crate folder you want to run and use `cargo`:
 
 ```bash
-cd fibonacci2
+cd arrange_it
 cargo run
 ```
 
 Run tests
+---------
 
 If a crate contains tests, run them from that crate's folder:
 
 ```bash
-cd speed_transformation
-cargo test
-```
-
-Useful commands
-
-```bash
-cargo fmt        # format the crate you're editing
-cargo clippy     # run lints (install with `rustup component add clippy`)
-```
-
-Notes
-
-- Crates are intentionally minimal and independent. If you prefer a workspace layout, I can add a top-level `Cargo.toml` with a `[workspace]` table.
-- If you want tests, CI (GitHub Actions), or more examples for any crate, tell me which crate to prioritize and I will add them.
-
-``` # piscine-rust
-
-A small collection of Rust exercise crates used for practice and learning.
-
-This repository contains a few independent example crates. Each crate is a minimal Rust program or library that demonstrates a small transformation or utility.
-```markdown
-# piscine-rust
-
-Small collection of tiny Rust exercise crates used for learning and practice.
-
-Repository layout (each folder is a standalone crate):
-
-- `fibonacci2/` — fibonacci example (library + small binary example).
-- `find_factorial/` — factorial examples.
-- `groceries/` — small collection example.
-- `looping/` — looping exercises.
-- `reverse_string/` — reverse a string example.
-- `scalar/` — scalar exercises.
-- `speed_transformation/` — speed conversion examples.
-- `temperature_conv/` — temperature conversion examples.
-- `matrix_transposition/`, `division_and_remainder/`, `tuples_refs/` — small exercises added during the course.
-
-Quick start
-
-Prerequisites
-
-- Rust toolchain (stable) installed. Install via https://rustup.rs
-
-Build and run a crate
-
-From the repository root, change into the crate folder you want to run and use `cargo`:
-
-```bash
-cd fibonacci2
-cargo run
-```
-
-Run tests
-
-If a crate contains tests, run them from that crate's folder:
-
-```bash
-cd speed_transformation
+cd armstrong_number
 cargo test
 ```
 
 Helpful commands
+---------------
 
 ```bash
 cargo fmt        # format the crate you're editing
@@ -109,10 +62,15 @@ cargo clippy     # run lints (install with `rustup component add clippy`)
 ```
 
 Notes
+-----
 
-- Each crate is intentionally small and self-contained.
-- If you want this repository converted to a Cargo workspace with a top-level `Cargo.toml`, I can add that.
-- If you want tests, CI (GitHub Actions), or extra examples added, tell me which crate to enhance.
+- Each crate is intentionally minimal and independent. If you prefer a workspace layout, I can add a top-level `Cargo.toml` with a `[workspace]` table.
+- If you'd like tests, CI (GitHub Actions), or additional examples for a particular crate, tell me which one and I'll add them.
 
-``` 
-This repo currently contains separate crates. If you prefer a workspace, create a top-level `Cargo.toml` with a `[workspace]` table and add the crate paths.
+---
+
+If you'd like, I can also:
+
+- add a top-level workspace `Cargo.toml` so you can build all crates from the root,
+- add a small script to run all example mains,
+- or add GitHub Actions to run `cargo test` for each crate.
