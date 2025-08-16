@@ -7,7 +7,20 @@ pub fn capitalize_first(input: &str) -> String {
 }
 
 pub fn title_case(input: &str) -> String {
-    input.split(' ').map(capitalize_first).collect::<Vec<String>>().join(" ")
+    let mut result = String::new();
+    let mut capitalize_next = true;
+    for c in input.chars() {
+        if capitalize_next && c.is_alphabetic() {
+            result.push_str(&c.to_uppercase().to_string());
+            capitalize_next = false;
+        } else {
+            result.push(c);
+        }
+        if c.is_whitespace() {
+            capitalize_next = true;
+        }
+    }
+    result
 }
 
 pub fn change_case(input: &str) -> String {
