@@ -1,6 +1,7 @@
 pub mod mall;
 pub use mall::*;
 use std::collections::HashMap;
+use edit_distance::edit_distance;
 
 /// Returns the Store with the most square_meters
 pub fn biggest_store(mall: &Mall) -> (&str, &Store) {
@@ -104,5 +105,55 @@ pub fn cut_or_raise(mall: &mut Mall) {
                 }
             }
         }
+    }
+}
+
+// Returns Some("NN%") if compared is similar enough to expected, otherwise None.
+pub fn expected_variable(compared: &str, expected: &str) -> Option<String> {
+    // Helper: detect snake_case (contains '_' and no spaces) or camel case (no '_' and has uppercase letters)
+    fn is_snake_case(s: &str) -> bool {
+        if s.is_empty() { return false; }
+        if s.contains(' ') { return false; }
+        // must contain at least one underscore
+        if !s.contains('_') { return false; }
+        // allow lowercase letters, digits and underscores
+        s.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+    }
+
+    fn is_camel_case(s: &str) -> bool {
+        if s.is_empty() { return false; }
+        if s.contains('_') || s.contains(' ') { return false; }
+        // must contain at least one uppercase letter (Pascal or camel)
+        s.chars().any(|c| c.is_ascii_uppercase())
+    }
+
+    // Check casing
+    if !(is_snake_case(compared) || is_camel_case(compared)) {
+        return None;
+    }
+
+    if expected.is_empty() {
+        return None;
+    }
+
+    // Case-insensitive: compare lowered forms
+    let comp_lower = compared.to_lowercase();
+    let expected_lower = expected.to_lowercase();
+
+    let dist = edit_distance(&comp_lower, &expected_lower) as isize;
+    let expected_len = expected_lower.chars().count() as isize;
+
+    if expected_len == 0 { return None; }
+
+    // similarity percent = ((expected_len - dist) / expected_len) * 100
+    let mut similarity = ((expected_len - dist) * 100) as f64 / (expected_len as f64);
+    if similarity < 0.0 { similarity = 0.0; }
+
+    let percent = similarity.round() as i64; // round to nearest integer
+
+    if percent as f64 <= 50.0 {
+        None
+    } else {
+        Some(format!("{}%", percent))
     }
 }

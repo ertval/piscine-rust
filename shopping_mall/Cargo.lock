@@ -3,5 +3,12 @@
 version = 4
 
 [[package]]
+name = "edit_distance"
+version = "0.1.0"
+
+[[package]]
 name = "shopping_mall"
 version = "0.1.0"
+dependencies = [
+ "edit_distance",
+]
