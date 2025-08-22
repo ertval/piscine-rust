@@ -80,13 +80,13 @@ pub fn check_for_securities(mall: &mut Mall, guards_to_add: HashMap<String, Guar
         .sum();
 
     // Calculate required number of guards (1 guard per 200 square meters)
-    let required_guards = (total_square_meters + 199) / 200;
+    let required_guards = (total_square_meters + 199) / 200; // Ceiling division
     let current_guards = mall.guards.len();
 
     if (current_guards as u64) < required_guards {
         let guards_needed = required_guards as usize - current_guards;
 
-        // Use iterator with take to add exactly the needed number of guards
+        // Add exactly the needed number of guards
         for (name, guard) in guards_to_add.into_iter().take(guards_needed) {
             mall.guards.insert(name, guard);
         }
