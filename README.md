@@ -121,7 +121,8 @@ Contributions are welcome! Please follow these general guidelines:
     cargo clean     # clean the crate you're editing
     cargo update    # update dependencies
     cargo build     # build the crate you're editing
-    
+    cd .. && cargo new --lib <crate_name> # create a new library crate in the parent directory
+    ```
 
 License
 -------
