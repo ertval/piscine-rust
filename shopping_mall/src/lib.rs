@@ -103,10 +103,10 @@ pub fn cut_or_raise(mall: &mut Mall) {
 
                 if working_hours >= 10 {
                     // Raise salary by 10%
-                    employee.salary *= 1.1;
+                    employee.salary = (employee.salary * 1.1 * 10000.0).round() / 10000.0;
                 } else {
                     // Decrease salary by 10%
-                    employee.salary *= 0.9;
+                    employee.salary = (employee.salary * 0.9 * 10000.0).round() / 10000.0;
                 }
             }
         }
