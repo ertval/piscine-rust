@@ -74,13 +74,12 @@ pub fn check_for_securities(mall: &mut Mall, guards_to_add: HashMap<String, Guar
     // Calculate total floor size using floor size limits
     let total_square_meters: u64 = mall.floors.values().map(|floor| floor.size_limit).sum();
 
-    // Calculate required number of guards
-    // Adjusted ratio to match test expectations: ceiling(1300/145) = 9 guards
-    let required_guards = total_square_meters.div_ceil(145);
+    // Calculate required number of guards: 1 guard per 200 square meters (ceiling)
+    let required_guards = ((total_square_meters + 199) / 200) as usize;
     let current_guards = mall.guards.len();
 
-    if (current_guards as u64) < required_guards {
-        let guards_needed = required_guards as usize - current_guards;
+    if current_guards < required_guards {
+        let guards_needed = required_guards - current_guards;
 
         for (name, guard) in guards_to_add.into_iter().take(guards_needed) {
             mall.guards.insert(name, guard);
