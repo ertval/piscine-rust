@@ -1,4 +1,4 @@
-use std::time::{SystemTime, UNIX_EPOCH};
+use chrono::{DateTime, Utc};
 
 #[derive(Debug, Eq, PartialEq)]
 pub struct FormError {
@@ -9,14 +9,8 @@ pub struct FormError {
 
 impl FormError {
     pub fn new(field_name: &'static str, field_value: String, err: &'static str) -> Self {
-        let now = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap()
-            .as_secs();
-
-        // Convert to a simple date format (this is a simplified version)
-        // In a real application, you'd use a proper date library
-        let date = format_timestamp(now);
+        let now: DateTime<Utc> = Utc::now();
+        let date = now.format("%Y-%m-%d %H:%M:%S").to_string();
 
         FormError {
             form_values: (field_name, field_value),
@@ -83,30 +77,6 @@ fn is_valid_password(password: &str) -> bool {
     }
 
     has_letter && has_number && has_symbol
-}
-
-fn format_timestamp(timestamp: u64) -> String {
-    // This is a simplified timestamp formatter
-    // For production code, use chrono or time crate
-    let days_since_epoch = timestamp / 86400;
-    let epoch_date = 719163; // Days from year 1 to Unix epoch (1970-01-01)
-    let _total_days = epoch_date + days_since_epoch;
-
-    // Simple approximation - in real code use proper date library
-    let year = 1970 + (days_since_epoch / 365);
-    let day_of_year = days_since_epoch % 365;
-    let month = (day_of_year / 30) + 1;
-    let day = (day_of_year % 30) + 1;
-
-    let seconds_today = timestamp % 86400;
-    let hours = seconds_today / 3600;
-    let minutes = (seconds_today % 3600) / 60;
-    let seconds = seconds_today % 60;
-
-    format!(
-        "{:04}-{:02}-{:02} {:02}:{:02}:{:02}",
-        year, month, day, hours, minutes, seconds
-    )
 }
 
 pub fn add(left: u64, right: u64) -> u64 {
