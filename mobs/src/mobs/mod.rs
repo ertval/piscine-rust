@@ -32,7 +32,7 @@ impl Mob {
         self.members.insert(name.to_string(), member);
     }
 
-    fn calculate_power(&self) -> u32 {
+    pub fn calculate_power(&self) -> u32 {
         self.members.values().map(|member| member.role.combat_value()).sum()
     }
 
