@@ -112,8 +112,8 @@ Contributions are welcome! Please follow these general guidelines:
     ```bash
     cargo fmt       # format the crate you're editing
     cargo clippy    # run lints (install with `rustup component add clippy`)
-    cargo new--lib  # create a new library crate
-    cargo new--bin  # create a new binary crate
+    cargo new --lib  # create a new library crate
+    cargo new --bin  # create a new binary crate
     cargo test      # run tests
     cargo run       # run the crate you're editing
     cargo doc       # generate documentation
