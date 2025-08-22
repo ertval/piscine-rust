@@ -1,4 +1,4 @@
-pub fn first_subword(mut s: String) -> String {
+pub fn first_subword(s: String) -> String {
     // if snake_case, split at first '_'
     if let Some(pos) = s.find('_') {
         return s[..pos].to_string();

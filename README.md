@@ -108,6 +108,20 @@ Contributions are welcome! Please follow these general guidelines:
 - Add tests for new functionality or bug fixes.
 - Ensure all tests pass (run `cargo test`).
 - Keep your pull requests focused and descriptive.
+- Useful commands:
+    ```bash
+    cargo fmt       # format the crate you're editing
+    cargo clippy    # run lints (install with `rustup component add clippy`)
+    cargo new--lib  # create a new library crate
+    cargo new--bin  # create a new binary crate
+    cargo test      # run tests
+    cargo run       # run the crate you're editing
+    cargo doc       # generate documentation
+    cargo check     # check the crate you're editing
+    cargo clean     # clean the crate you're editing
+    cargo update    # update dependencies
+    cargo build     # build the crate you're editing
+    
 
 License
 -------
