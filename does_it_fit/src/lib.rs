@@ -1,4 +1,5 @@
 pub mod areas_volumes {
+
     pub enum GeometricalShapes {
         Square,
         Circle,
@@ -50,6 +51,9 @@ pub mod areas_volumes {
         (1.0 / 3.0) * std::f64::consts::PI * base_radius.pow(2) as f64 * height as f64
     }
 }
+
+// Re-export the enums at the crate level for external access
+pub use areas_volumes::{GeometricalShapes, GeometricalVolumes};
 
 pub fn area_fit(
     (x, y): (usize, usize),
