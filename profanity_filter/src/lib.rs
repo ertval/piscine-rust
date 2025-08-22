@@ -1,0 +1,22 @@
+pub fn check_ms(message: &str) -> Result<&str, &str> {
+    if message.is_empty() || message.contains("stupid") {
+        Err("ERROR: illegal")
+    } else {
+        Ok(message)
+    }
+}
+
+pub fn add(left: u64, right: u64) -> u64 {
+    left + right
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn it_works() {
+        let result = add(2, 2);
+        assert_eq!(result, 4);
+    }
+}
