@@ -5,21 +5,21 @@ pub fn rotate(input: &str, key: i8) -> String {
             if c.is_ascii_alphabetic() {
                 // Determine if it's uppercase or lowercase
                 let is_uppercase = c.is_ascii_uppercase();
-                
+
                 // Convert to lowercase for calculation
                 let base_char = if is_uppercase { b'A' } else { b'a' };
                 let char_byte = c as u8;
-                
+
                 // Calculate position in alphabet (0-25)
                 let position = (char_byte - base_char) as i8;
-                
+
                 // Apply rotation with proper modulo arithmetic
                 // Use + 26 to handle negative numbers properly
                 let rotated_position = ((position + key) % 26 + 26) % 26;
-                
+
                 // Convert back to character
                 let rotated_char = (base_char + rotated_position as u8) as char;
-                
+
                 rotated_char
             } else {
                 // Non-alphabetic characters remain unchanged
