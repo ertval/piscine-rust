@@ -2,11 +2,11 @@ pub fn is_pangram(s: &str) -> bool {
     // Convert string to lowercase and collect unique alphabetic characters
     let unique_letters: std::collections::HashSet<char> = s
         .chars()
-        .filter(|c| c.is_alphabetic())
+        .filter(|c| c.is_ascii_alphabetic()) // Only ASCII letters (a-z, A-Z)
         .map(|c| c.to_ascii_lowercase())
         .collect();
 
-    // A pangram must contain all 26 letters of the alphabet
+    // A pangram must contain all 26 letters of the English alphabet
     unique_letters.len() == 26
 }
 
