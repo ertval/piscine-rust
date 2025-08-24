@@ -32,7 +32,8 @@ fn get_ones(n: u64) -> String {
         18 => "eighteen",
         19 => "nineteen",
         _ => panic!("Invalid ones digit"),
-    }.to_string()
+    }
+    .to_string()
 }
 
 fn get_tens(n: u64) -> String {
@@ -46,13 +47,14 @@ fn get_tens(n: u64) -> String {
         8 => "eighty",
         9 => "ninety",
         _ => panic!("Invalid tens digit"),
-    }.to_string()
+    }
+    .to_string()
 }
 
 fn spell_tens(n: u64) -> String {
     let tens = n / 10;
     let ones = n % 10;
-    
+
     if ones == 0 {
         get_tens(tens)
     } else {
@@ -63,32 +65,32 @@ fn spell_tens(n: u64) -> String {
 fn spell_hundreds(n: u64) -> String {
     let hundreds = n / 100;
     let remainder = n % 100;
-    
+
     let mut result = format!("{} hundred", get_ones(hundreds));
-    
+
     if remainder > 0 {
         result.push(' ');
         result.push_str(&spell(remainder));
     }
-    
+
     result
 }
 
 fn spell_thousands(n: u64) -> String {
     let thousands = n / 1000;
     let remainder = n % 1000;
-    
+
     let mut result = if thousands == 1 {
         "one thousand".to_string()
     } else {
         format!("{} thousand", spell(thousands))
     };
-    
+
     if remainder > 0 {
         result.push(' ');
         result.push_str(&spell(remainder));
     }
-    
+
     result
 }
 
