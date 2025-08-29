@@ -17,20 +17,17 @@ impl GameSession {
     }
 
     pub fn read_winner(&self) -> Option<&(String, u32)> {
-        let games_to_win = (self.nb_games / 2) + 1;
-
-        if self.p1.1 >= games_to_win {
-            Some(&self.p1)
-        } else if self.p2.1 >= games_to_win {
-            Some(&self.p2)
-        } else {
-            None
+        match self.p1.1.cmp(&self.p2.1) {
+            std::cmp::Ordering::Greater => Some(&self.p1),
+            std::cmp::Ordering::Less => Some(&self.p2),
+            std::cmp::Ordering::Equal => None,
         }
     }
 
     pub fn update_score(&mut self, user_name: &str) {
-        // Check if the game is already finished
-        if self.read_winner().is_some() {
+        // Check if the game is already finished (someone has reached the winning threshold)
+        let games_to_win = (self.nb_games / 2) + 1;
+        if self.p1.1 >= games_to_win || self.p2.1 >= games_to_win {
             return;
         }
 
@@ -68,14 +65,18 @@ mod tests {
         // No winner initially
         assert_eq!(game.read_winner(), None);
 
-        // Add some scores but not enough to win
+        // Add some scores - player 1 leads
         game.p1.1 = 2;
+        game.p2.1 = 1;
+        assert_eq!(game.read_winner(), Some(&("Joao".to_string(), 2)));
+
+        // Tie again
         game.p2.1 = 2;
         assert_eq!(game.read_winner(), None);
 
-        // Player 1 wins (3 out of 5)
-        game.p1.1 = 3;
-        assert_eq!(game.read_winner(), Some(&("Joao".to_string(), 3)));
+        // Player 2 leads
+        game.p2.1 = 3;
+        assert_eq!(game.read_winner(), Some(&("Susana".to_string(), 3)));
     }
 
     #[test]
@@ -98,12 +99,16 @@ mod tests {
     fn test_game_finished_no_more_updates() {
         let mut game = GameSession::new(0, "Joao".to_string(), "Susana".to_string(), 5);
 
-        // Make player 1 win
+        // Make player 1 reach winning threshold (3 out of 5)
         game.p1.1 = 3;
 
         // Try to update scores after game is finished
         game.update_score("Susana");
         assert_eq!(game.p2.1, 0); // Should not change
+
+        // Try to update the winning player's score too
+        game.update_score("Joao");
+        assert_eq!(game.p1.1, 3); // Should not change
     }
 
     #[test]
