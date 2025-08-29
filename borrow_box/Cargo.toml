@@ -1,10 +1,10 @@
 [package]
-name = "borrow_box"
+name = "box_recursion"
 version = "0.1.0"
 edition = "2021"
 
 [[bin]]
-name = "borrow_box"
+name = "box_recursion"
 path = "src/main.rs"
 
 [dependencies]
