@@ -1,0 +1,92 @@
+[
+    {
+        "author": {
+            "login": "homembaixinho"
+        },
+        "commit": {
+            "author": {
+                "date": "2020-10-26T10:30:00Z"
+            }
+        }
+    },
+    {
+        "author": {
+            "login": "mwenzkowski"
+        },
+        "commit": {
+            "author": {
+                "date": "2020-11-02T14:20:00Z"
+            }
+        }
+    },
+    {
+        "author": {
+            "login": "homembaixinho"
+        },
+        "commit": {
+            "author": {
+                "date": "2020-10-28T09:15:00Z"
+            }
+        }
+    },
+    {
+        "author": {
+            "login": "tamirzb"
+        },
+        "commit": {
+            "author": {
+                "date": "2020-08-03T16:45:00Z"
+            }
+        }
+    },
+    {
+        "author": {
+            "login": "paul-ri"
+        },
+        "commit": {
+            "author": {
+                "date": "2020-11-09T11:30:00Z"
+            }
+        }
+    },
+    {
+        "author": {
+            "login": "RPigott"
+        },
+        "commit": {
+            "author": {
+                "date": "2020-09-07T13:22:00Z"
+            }
+        }
+    },
+    {
+        "author": {
+            "login": "mwenzkowski"
+        },
+        "commit": {
+            "author": {
+                "date": "2020-11-02T15:45:00Z"
+            }
+        }
+    },
+    {
+        "author": {
+            "login": "paul-ri"
+        },
+        "commit": {
+            "author": {
+                "date": "2020-11-10T08:10:00Z"
+            }
+        }
+    },
+    {
+        "author": {
+            "login": "mwenzkowski"
+        },
+        "commit": {
+            "author": {
+                "date": "2020-11-12T17:30:00Z"
+            }
+        }
+    }
+]
