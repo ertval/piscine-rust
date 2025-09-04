@@ -5,15 +5,9 @@ pub struct Matrix<T> {
     data: Vec<T>,
 }
 
-impl<T: Clone + Default> Matrix<T> {
-    // Create a new matrix with the specified dimensions
-    pub fn new(rows: usize, cols: usize) -> Self {
-        let data = vec![T::default(); rows * cols];
-        Matrix { rows, cols, data }
-    }
-
-    // Create a matrix from a 2D vector
-    pub fn from_vec(data: Vec<Vec<T>>) -> Self {
+impl<T> Matrix<T> {
+    // Constructor for creating a Matrix directly from a Vec<Vec<T>>
+    pub fn new(data: Vec<Vec<T>>) -> Self {
         let rows = data.len();
         // Handle empty vector case
         let cols = if rows > 0 { data[0].len() } else { 0 };
@@ -26,6 +20,19 @@ impl<T: Clone + Default> Matrix<T> {
         }
         
         Matrix { rows, cols, data: flat_data }
+    }
+}
+
+impl<T: Clone + Default> Matrix<T> {
+    // Create a new matrix with the specified dimensions
+    pub fn new_default(rows: usize, cols: usize) -> Self {
+        let data = vec![T::default(); rows * cols];
+        Matrix { rows, cols, data }
+    }
+
+    // Create a matrix from a 2D vector
+    pub fn from_vec(data: Vec<Vec<T>>) -> Self {
+        Matrix::new(data)
     }
 
     // Get the number of rows
@@ -89,7 +96,7 @@ mod tests {
 
     #[test]
     fn test_new_matrix() {
-        let matrix: Matrix<i32> = Matrix::new(2, 3);
+        let matrix: Matrix<i32> = Matrix::new_default(2, 3);
         assert_eq!(matrix.rows(), 2);
         assert_eq!(matrix.cols(), 3);
         assert_eq!(matrix.get(0, 0), Some(&0));
@@ -112,7 +119,7 @@ mod tests {
 
     #[test]
     fn test_get_and_set() {
-        let mut matrix: Matrix<i32> = Matrix::new(2, 2);
+        let mut matrix: Matrix<i32> = Matrix::new_default(2, 2);
         assert_eq!(matrix.get(0, 0), Some(&0));
         
         matrix.set(0, 0, 42);
@@ -123,7 +130,7 @@ mod tests {
 
     #[test]
     fn test_get_mut() {
-        let mut matrix: Matrix<i32> = Matrix::new(2, 2);
+        let mut matrix: Matrix<i32> = Matrix::new_default(2, 2);
         if let Some(element) = matrix.get_mut(0, 0) {
             *element = 99;
         }
@@ -132,7 +139,7 @@ mod tests {
 
     #[test]
     fn test_to_vec() {
-        let mut matrix: Matrix<i32> = Matrix::new(2, 3);
+        let mut matrix: Matrix<i32> = Matrix::new_default(2, 3);
         matrix.set(0, 0, 1);
         matrix.set(0, 1, 2);
         matrix.set(0, 2, 3);
@@ -145,5 +152,18 @@ mod tests {
             vec![1, 2, 3],
             vec![4, 5, 6],
         ]);
+    }
+    
+    #[test]
+    fn test_new_from_vec_directly() {
+        let data = vec![
+            vec![1, 2, 3],
+            vec![4, 5, 6],
+        ];
+        let matrix = Matrix::new(data);
+        assert_eq!(matrix.rows(), 2);
+        assert_eq!(matrix.cols(), 3);
+        assert_eq!(matrix.get(0, 0), Some(&1));
+        assert_eq!(matrix.get(1, 2), Some(&6));
     }
 }

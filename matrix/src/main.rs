@@ -2,7 +2,7 @@ use matrix::*;
 
 fn main() {
     // Create a new 3x3 matrix with default values (0 for u32)
-    let mut m: Matrix<u32> = Matrix::new(3, 3);
+    let mut m: Matrix<u32> = Matrix::new_default(3, 3);
     
     println!("New 3x3 matrix:");
     print_matrix(&m);
