@@ -15,10 +15,13 @@ impl<T: Clone + Default> Matrix<T> {
     // Create a matrix from a 2D vector
     pub fn from_vec(data: Vec<Vec<T>>) -> Self {
         let rows = data.len();
-        let cols = data[0].len();
+        // Handle empty vector case
+        let cols = if rows > 0 { data[0].len() } else { 0 };
         let mut flat_data = Vec::with_capacity(rows * cols);
         
         for row in data {
+            // Ensure all rows have the same length
+            assert_eq!(row.len(), cols, "All rows must have the same length");
             flat_data.extend(row);
         }
         
