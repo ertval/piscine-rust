@@ -50,7 +50,7 @@ fn main() {
     println!("\nMatrix as 2D vector: {:?}", vec_data);
 }
 
-fn print_matrix<T: std::fmt::Display + Clone + Default>(matrix: &Matrix<T>) {
+fn print_matrix<T: std::fmt::Display + Clone + Default + lalgebra_scalar::Scalar<Item = T>>(matrix: &Matrix<T>) {
     for i in 0..matrix.rows() {
         for j in 0..matrix.cols() {
             if let Some(value) = matrix.get(i, j) {

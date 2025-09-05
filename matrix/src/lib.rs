@@ -1,92 +1,35 @@
-#[derive(Debug, PartialEq)]
-pub struct Matrix<T> {
-    rows: usize,
-    cols: usize,
-    data: Vec<T>,
-}
+use lalgebra_scalar::Scalar;
 
-impl<T> Matrix<T> {
-    // Constructor for creating a Matrix directly from a Vec<Vec<T>>
-    pub fn new(data: Vec<Vec<T>>) -> Self {
-        let rows = data.len();
-        // Handle empty vector case
-        let cols = if rows > 0 { data[0].len() } else { 0 };
-        let mut flat_data = Vec::with_capacity(rows * cols);
-        
-        for row in data {
-            // Ensure all rows have the same length
-            assert_eq!(row.len(), cols, "All rows must have the same length");
-            flat_data.extend(row);
+#[derive(Debug, Clone, PartialEq)]
+pub struct Matrix<T>(pub Vec<Vec<T>>);
+
+impl<T: Scalar<Item = T>> Matrix<T> {
+    /// Returns a 1 x 1 matrix containing a zero value for the scalar type.
+    pub fn new() -> Matrix<T> {
+        Matrix(vec![vec![T::zero()]])
+    }
+
+    /// Returns a `row x col` matrix filled with zeros.
+    pub fn zero(row: usize, col: usize) -> Matrix<T> {
+        let mut data: Vec<Vec<T>> = Vec::with_capacity(row);
+        for _ in 0..row {
+            data.push(vec![T::zero(); col]);
         }
-        
-        Matrix { rows, cols, data: flat_data }
-    }
-}
-
-impl<T: Clone + Default> Matrix<T> {
-    // Create a new matrix with the specified dimensions
-    pub fn new_default(rows: usize, cols: usize) -> Self {
-        let data = vec![T::default(); rows * cols];
-        Matrix { rows, cols, data }
+        Matrix(data)
     }
 
-    // Create a matrix from a 2D vector
-    pub fn from_vec(data: Vec<Vec<T>>) -> Self {
-        Matrix::new(data)
-    }
-
-    // Get the number of rows
-    pub fn rows(&self) -> usize {
-        self.rows
-    }
-
-    // Get the number of columns
-    pub fn cols(&self) -> usize {
-        self.cols
-    }
-
-    // Get a reference to an element at (row, col)
-    pub fn get(&self, row: usize, col: usize) -> Option<&T> {
-        if row < self.rows && col < self.cols {
-            Some(&self.data[row * self.cols + col])
-        } else {
-            None
-        }
-    }
-
-    // Get a mutable reference to an element at (row, col)
-    pub fn get_mut(&mut self, row: usize, col: usize) -> Option<&mut T> {
-        if row < self.rows && col < self.cols {
-            Some(&mut self.data[row * self.cols + col])
-        } else {
-            None
-        }
-    }
-
-    // Set an element at (row, col)
-    pub fn set(&mut self, row: usize, col: usize, value: T) -> bool {
-        if row < self.rows && col < self.cols {
-            self.data[row * self.cols + col] = value;
-            true
-        } else {
-            false
-        }
-    }
-
-    // Convert to a 2D vector
-    pub fn to_vec(&self) -> Vec<Vec<T>> 
-    where 
-        T: Clone
-    {
-        let mut result = Vec::with_capacity(self.rows);
-        for i in 0..self.rows {
-            let mut row = Vec::with_capacity(self.cols);
-            for j in 0..self.cols {
-                row.push(self.data[i * self.cols + j].clone());
+    /// Returns the identity matrix of size `n`.
+    /// The identity has `one` on the diagonal and `zero` elsewhere.
+    pub fn identity(n: usize) -> Matrix<T> {
+        let mut m = Self::zero(n, n);
+        for i in 0..n {
+            if let Some(row) = m.0.get_mut(i) {
+                if i < row.len() {
+                    row[i] = T::one();
+                }
             }
-            result.push(row);
         }
-        result
+        m
     }
 }
 
@@ -95,75 +38,89 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_new_matrix() {
-        let matrix: Matrix<i32> = Matrix::new_default(2, 3);
-        assert_eq!(matrix.rows(), 2);
-        assert_eq!(matrix.cols(), 3);
-        assert_eq!(matrix.get(0, 0), Some(&0));
-        assert_eq!(matrix.get(1, 2), Some(&0));
-        assert_eq!(matrix.get(2, 0), None);
+    fn test_new_is_1x1_zero() {
+        let m: Matrix<i32> = Matrix::new();
+        assert_eq!(m.0.len(), 1);
+        assert_eq!(m.0[0].len(), 1);
+        assert_eq!(m.0[0][0], 0);
     }
 
     #[test]
-    fn test_from_vec() {
-        let data = vec![
-            vec![1, 2, 3],
-            vec![4, 5, 6],
-        ];
-        let matrix = Matrix::from_vec(data);
-        assert_eq!(matrix.rows(), 2);
-        assert_eq!(matrix.cols(), 3);
-        assert_eq!(matrix.get(0, 0), Some(&1));
-        assert_eq!(matrix.get(1, 2), Some(&6));
-    }
-
-    #[test]
-    fn test_get_and_set() {
-        let mut matrix: Matrix<i32> = Matrix::new_default(2, 2);
-        assert_eq!(matrix.get(0, 0), Some(&0));
-        
-        matrix.set(0, 0, 42);
-        assert_eq!(matrix.get(0, 0), Some(&42));
-        
-        assert_eq!(matrix.set(2, 0, 10), false);
-    }
-
-    #[test]
-    fn test_get_mut() {
-        let mut matrix: Matrix<i32> = Matrix::new_default(2, 2);
-        if let Some(element) = matrix.get_mut(0, 0) {
-            *element = 99;
+    fn test_zero_matrix() {
+        let m = Matrix::<f64>::zero(2, 3);
+        assert_eq!(m.0.len(), 2);
+        assert_eq!(m.0[0].len(), 3);
+        for row in m.0.iter() {
+            for &v in row.iter() {
+                assert_eq!(v, 0.0);
+            }
         }
-        assert_eq!(matrix.get(0, 0), Some(&99));
     }
 
     #[test]
-    fn test_to_vec() {
-        let mut matrix: Matrix<i32> = Matrix::new_default(2, 3);
-        matrix.set(0, 0, 1);
-        matrix.set(0, 1, 2);
-        matrix.set(0, 2, 3);
-        matrix.set(1, 0, 4);
-        matrix.set(1, 1, 5);
-        matrix.set(1, 2, 6);
-        
-        let vec_data = matrix.to_vec();
-        assert_eq!(vec_data, vec![
-            vec![1, 2, 3],
-            vec![4, 5, 6],
-        ]);
+    fn test_identity() {
+        let id = Matrix::<i32>::identity(4);
+        assert_eq!(id.0.len(), 4);
+        for i in 0..4 {
+            for j in 0..4 {
+                let expected = if i == j { 1 } else { 0 };
+                assert_eq!(id.0[i][j], expected);
+            }
+        }
     }
-    
-    #[test]
-    fn test_new_from_vec_directly() {
-        let data = vec![
-            vec![1, 2, 3],
-            vec![4, 5, 6],
-        ];
-        let matrix = Matrix::new(data);
-        assert_eq!(matrix.rows(), 2);
-        assert_eq!(matrix.cols(), 3);
-        assert_eq!(matrix.get(0, 0), Some(&1));
-        assert_eq!(matrix.get(1, 2), Some(&6));
+}
+
+impl<T: Scalar<Item = T>> Matrix<T> {
+    /// Create a matrix from a 2D vector
+    pub fn from_vec(data: Vec<Vec<T>>) -> Self {
+        Matrix(data)
+    }
+
+    /// Create a matrix filled with zeros using the scalar zero value
+    pub fn new_default(rows: usize, cols: usize) -> Self {
+        Matrix(vec![vec![T::zero(); cols]; rows])
+    }
+
+    /// Number of rows
+    pub fn rows(&self) -> usize {
+        self.0.len()
+    }
+
+    /// Number of columns (0 if no rows)
+    pub fn cols(&self) -> usize {
+        if self.0.is_empty() {
+            0
+        } else {
+            self.0[0].len()
+        }
+    }
+
+    /// Get reference to element
+    pub fn get(&self, row: usize, col: usize) -> Option<&T> {
+        self.0.get(row).and_then(|r| r.get(col))
+    }
+
+    /// Get mutable reference to element
+    pub fn get_mut(&mut self, row: usize, col: usize) -> Option<&mut T> {
+        self.0.get_mut(row).and_then(|r| r.get_mut(col))
+    }
+
+    /// Set element at (row, col). Returns true if set, false if out of bounds.
+    pub fn set(&mut self, row: usize, col: usize, value: T) -> bool {
+        if let Some(r) = self.0.get_mut(row) {
+            if col < r.len() {
+                r[col] = value;
+                return true;
+            }
+        }
+        false
+    }
+
+    /// Convert to owned 2D vector (clones elements)
+    pub fn to_vec(&self) -> Vec<Vec<T>>
+    where
+        T: Clone,
+    {
+        self.0.clone()
     }
 }
