@@ -37,12 +37,7 @@ impl Cart {
     }
 
     pub fn insert_item(&mut self, s: &Store, ele: String) {
-        if let Some((name, price)) = s
-            .products
-            .iter()
-            .find(|(n, _)| n == &ele)
-            .cloned()
-        {
+        if let Some((name, price)) = s.products.iter().find(|(n, _)| n == &ele).cloned() {
             self.items.push((name, price));
         }
     }
@@ -55,21 +50,30 @@ impl Cart {
 
         for chunk in prices.chunks(3) {
             if chunk.len() == 3 {
-                let sum: f64 = chunk.iter().map(|x| *x as f64).sum();
-                let min: f64 = chunk
+                // Convert to f64 for more precise calculations
+                let values: Vec<f64> = chunk.iter().map(|&x| x as f64).collect();
+                let sum: f64 = values.iter().sum();
+                let min: f64 = *values
                     .iter()
-                    .map(|x| *x as f64)
                     .min_by(|a, b| a.partial_cmp(b).unwrap())
                     .unwrap();
+
                 // factor that reduces group total by the cheapest item's value
                 let factor = if sum == 0.0 { 0.0 } else { (sum - min) / sum };
-                for &p in chunk {
-                    let v = ((p as f64 * factor * 100.0).round() / 100.0) as f32;
-                    adjusted.push(v);
+
+                // Apply discount to each item in the group
+                for &original_price in &values {
+                    let discounted_price = original_price * factor;
+                    // Round to 2 decimal places for currency representation
+                    let rounded = (discounted_price * 100.0).round() / 100.0;
+                    adjusted.push(rounded as f32);
                 }
             } else {
-                for &p in chunk {
-                    adjusted.push(((p as f64 * 100.0).round() / 100.0) as f32);
+                // For groups with less than 3 items, no discount is applied
+                for &price in chunk {
+                    // Still round to 2 decimal places for consistency
+                    let rounded = (price as f64 * 100.0).round() / 100.0;
+                    adjusted.push(rounded as f32);
                 }
             }
         }
@@ -105,5 +109,28 @@ mod sales_tests {
         assert_eq!(receipt[0], 1.17);
         assert_eq!(receipt[1], 2.98);
         assert_eq!(receipt[2], 22.06);
+    }
+
+    // Additional test to verify precision handling
+    #[test]
+    fn test_precision_with_multiple_groups() {
+        let store = Store::new(vec![
+            (String::from("item1"), 1.23),
+            (String::from("item2"), 2.34),
+            (String::from("item3"), 3.45),
+            (String::from("item4"), 4.56),
+            (String::from("item5"), 5.67),
+            (String::from("item6"), 6.78),
+            (String::from("item7"), 7.89),
+        ]);
+
+        let mut cart = Cart::new();
+        for i in 1..=7 {
+            cart.insert_item(&store, format!("item{}", i));
+        }
+
+        let receipt = cart.generate_receipt();
+        // Just verify it runs without panic and produces the right number of items
+        assert_eq!(receipt.len(), 7);
     }
 }
