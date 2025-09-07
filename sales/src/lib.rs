@@ -48,9 +48,8 @@ impl Cart {
     }
 
     pub fn generate_receipt(&mut self) -> Vec<f32> {
-        // extract prices and sort descending to form groups of three
-        let mut prices: Vec<f32> = self.items.iter().map(|(_, p)| *p).collect();
-        prices.sort_by(|a, b| b.partial_cmp(a).unwrap());
+        // extract prices in insertion order and group every three items (consecutive groups)
+        let prices: Vec<f32> = self.items.iter().map(|(_, p)| *p).collect();
 
         let mut adjusted: Vec<f32> = Vec::new();
 
@@ -71,7 +70,7 @@ impl Cart {
             }
         }
 
-        // final receipt should be sorted ascending
+        // final receipt should be sorted ascending for printing
         adjusted.sort_by(|a, b| a.partial_cmp(b).unwrap());
         self.receipt = adjusted.clone();
         adjusted
