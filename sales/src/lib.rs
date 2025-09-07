@@ -55,17 +55,21 @@ impl Cart {
 
         for chunk in prices.chunks(3) {
             if chunk.len() == 3 {
-                let sum: f32 = chunk.iter().copied().sum();
-                let min: f32 = *chunk.iter().min_by(|a, b| a.partial_cmp(b).unwrap()).unwrap();
+                let sum: f64 = chunk.iter().map(|x| *x as f64).sum();
+                let min: f64 = chunk
+                    .iter()
+                    .map(|x| *x as f64)
+                    .min_by(|a, b| a.partial_cmp(b).unwrap())
+                    .unwrap();
                 // factor that reduces group total by the cheapest item's value
                 let factor = if sum == 0.0 { 0.0 } else { (sum - min) / sum };
                 for &p in chunk {
-                    let v = (p * factor * 100.0).round() / 100.0;
+                    let v = ((p as f64 * factor * 100.0).round() / 100.0) as f32;
                     adjusted.push(v);
                 }
             } else {
                 for &p in chunk {
-                    adjusted.push((p * 100.0).round() / 100.0);
+                    adjusted.push(((p as f64 * 100.0).round() / 100.0) as f32);
                 }
             }
         }
