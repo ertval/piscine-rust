@@ -18,21 +18,23 @@ impl Iterator for Collatz {
             return None;
         }
 
-        // If current is 1, there are no further transitions
-        if self.v == 1 {
+        // Capture current value to return
+        let current = self.v;
+
+        // If current is 1, yield it and mark iterator finished on next call
+        if current == 1 {
             self.v = 0;
-            return None;
+            return Some(Collatz { v: current });
         }
 
-        // Compute next state
-        if self.v % 2 == 0 {
-            self.v = self.v / 2;
+        // Otherwise, compute next state and return the current state
+        if current % 2 == 0 {
+            self.v = current / 2;
         } else {
-            self.v = self.v * 3 + 1;
+            self.v = current * 3 + 1;
         }
 
-        // Return the updated state (exclude the starting value)
-        Some(Collatz { v: self.v })
+        Some(Collatz { v: current })
     }
 }
 
@@ -40,7 +42,8 @@ pub fn collatz(n: u64) -> usize {
     if n == 0 {
         return 0;
     }
-    Collatz::new(n).count()
+    let cnt = Collatz::new(n).count();
+    cnt.saturating_sub(1)
 }
 
 #[cfg(test)]
