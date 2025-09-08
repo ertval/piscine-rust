@@ -1,11 +1,12 @@
 #[derive(Copy, Clone, Debug)]
 pub struct Collatz {
     pub v: u64,
+    started: bool,
 }
 
 impl Collatz {
     pub fn new(n: u64) -> Self {
-        Collatz { v: n }
+        Collatz { v: n, started: false }
     }
 }
 
@@ -18,8 +19,17 @@ impl Iterator for Collatz {
             return None;
         }
 
-        // If already finished or zero, no more items
-        if self.v == 1 || self.v == 0 {
+        // If we haven't started yet, yield the starting value
+        if !self.started {
+            self.started = true;
+            if self.v == 1 {
+                self.v = 0; // Mark as finished for next call
+            }
+            return Some(Collatz { v: self.v, started: true });
+        }
+
+        // If we've started and current is 1, we're done
+        if self.v == 1 {
             return None;
         }
 
@@ -30,7 +40,7 @@ impl Iterator for Collatz {
             self.v = self.v * 3 + 1;
         }
 
-        Some(Collatz { v: self.v })
+        Some(Collatz { v: self.v, started: true })
     }
 }
 
@@ -38,7 +48,8 @@ pub fn collatz(n: u64) -> usize {
     if n == 0 {
         return 0;
     }
-    Collatz::new(n).count()
+    let cnt = Collatz::new(n).count();
+    cnt.saturating_sub(1)
 }
 
 #[cfg(test)]
