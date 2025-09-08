@@ -1,54 +1,75 @@
 Instructions
 
-In this exercise, a Numbers struct will be given.
+The Collatz Conjecture or 3x+1 problem can be summarized as follows:
 
-These methods have to be written for it:
+Take any positive integer n.
 
-    new: create a new instance of Numbers.
+    If n is even, you will divide n by 2 to get n / 2.
 
-    List: which returns an array with every number in the struct.
+    If n is odd, you will multiply n by 3 and add 1 to get 3n + 1.
 
-    Latest: which returns an Option<u32> with the last added number.
+Repeat the process indefinitely. The conjecture states that no matter which number you start with, you will always reach 1 eventually.
 
-    Highest: which returns an Option<u32> with the highest number from the list.
+But sometimes the number grow significantly before it reaches 1. This can lead to an integer overflow and makes the algorithm unsolvable within the range of a number in u64. You will not have to worry about that in this exercise.
 
-    Highest_Three: which returns a Vec<u32> with the three highest numbers.
+Given a number n, return the number of steps required to reach 1.
+
+Examples:
+
+Starting with n = 16, the steps would be as follows:
+
+    16
+
+    8
+
+    4
+
+    2
+
+    1
+
+Resulting in 4 steps. So for input n = 16, the return value would be 4.
+Notions
+
+    Trait Iterator
+
+    Collatz Conjecture
 
 Expected functions
-#[derive(Debug)]
-pub struct Numbers<'a> {
-    numbers: &'a [u32],
+#[derive(Copy, Clone)]
+pub struct Collatz {
+    pub v: u64,
 }
 
-impl Numbers {
-    pub fn new(numbers: &[u32]) -> Self {}
+impl Iterator for Collatz {}
 
-    pub fn list(&self) -> &[u32] {}
-
-    pub fn latest(&self) -> Option<u32> {}
-
-    pub fn highest(&self) -> Option<u32> {}
-
-    pub fn highest_three(&self) -> Vec<u32> {}
+impl Collatz {
+	pub fn new(n: u64) -> Self {}
 }
+
+pub fn collatz(n: u64) -> usize {}
 Usage
 
 Here is a program to test your function.
-use highest::*;
+use iterators::*;
 
 fn main() {
-    let expected = [30, 500, 20, 70];
-    let n = Numbers::new(&expected);
-    println!("{:?}", n.list());
-    println!("{:?}", n.highest());
-    println!("{:?}", n.latest());
-    println!("{:?}", n.highest_three());
+    println!("{:?}", collatz(0));
+    println!("{:?}", collatz(1));
+    println!("{:?}", collatz(4));
+    println!("{:?}", collatz(5));
+    println!("{:?}", collatz(6));
+    println!("{:?}", collatz(7));
+    println!("{:?}", collatz(12));
 }
 
 And its output:
 $ cargo run
-[30, 500, 20, 70]
-Some(500)
-Some(70)
-[500, 70, 30]
+0
+0
+2
+5
+8
+16
+9
 $
