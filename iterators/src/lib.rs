@@ -1,55 +1,57 @@
 #[derive(Copy, Clone, Debug)]
 pub struct Collatz {
     pub v: u64,
-    started: bool,
+    first: bool,
 }
 
 impl Collatz {
     pub fn new(n: u64) -> Self {
-        Collatz { v: n, started: false }
+        Collatz { v: n, first: true }
     }
 }
 
 impl Iterator for Collatz {
-    type Item = Collatz;
+    type Item = u64;
 
     fn next(&mut self) -> Option<Self::Item> {
-        // If already finished or zero, no more items
         if self.v == 0 {
             return None;
         }
 
-        // If we haven't started yet, yield the starting value
-        if !self.started {
-            self.started = true;
+        // Skip the first value (starting value)
+        if self.first {
+            self.first = false;
             if self.v == 1 {
-                self.v = 0; // Mark as finished for next call
+                return None; // If starting with 1, no steps
             }
-            return Some(Collatz { v: self.v, started: true });
+            // Compute first step
+            if self.v % 2 == 0 {
+                self.v = self.v / 2;
+            } else {
+                self.v = self.v * 3 + 1;
+            }
         }
 
-        // If we've started and current is 1, we're done
+        let current = self.v;
+        
+        // Prepare next value for the next call
         if self.v == 1 {
-            return None;
-        }
-
-        // Compute next state
-        if self.v % 2 == 0 {
+            self.v = 0; // Mark as finished
+        } else if self.v % 2 == 0 {
             self.v = self.v / 2;
         } else {
             self.v = self.v * 3 + 1;
         }
 
-        Some(Collatz { v: self.v, started: true })
+        Some(current)
     }
 }
 
 pub fn collatz(n: u64) -> usize {
-    if n == 0 {
+    if n == 0 || n == 1 {
         return 0;
     }
-    let cnt = Collatz::new(n).count();
-    cnt.saturating_sub(1)
+    Collatz::new(n).count()
 }
 
 #[cfg(test)]
@@ -65,5 +67,20 @@ mod tests {
         assert_eq!(collatz(6), 8);
         assert_eq!(collatz(7), 16);
         assert_eq!(collatz(12), 9);
+    }
+
+    #[test]
+    fn test_iterator_behavior() {
+        // Test that the iterator yields the sequence after the starting value
+        let values: Vec<u64> = Collatz::new(16).collect();
+        assert_eq!(values, vec![8, 4, 2, 1]);
+        
+        // Test that for n=16, we get 4 steps (transitions)
+        assert_eq!(collatz(16), 4);
+        
+        // Test the iterator count for various values
+        assert_eq!(Collatz::new(1).count(), 0);  // No steps for 1
+        assert_eq!(Collatz::new(2).count(), 1);  // [1]
+        assert_eq!(Collatz::new(4).count(), 2);  // [2, 1]
     }
 }
