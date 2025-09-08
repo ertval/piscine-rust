@@ -38,8 +38,7 @@ pub fn collatz(n: u64) -> usize {
     if n == 0 {
         return 0;
     }
-    let cnt = Collatz::new(n).count();
-    cnt.saturating_sub(1)
+    Collatz::new(n).count()
 }
 
 #[cfg(test)]
