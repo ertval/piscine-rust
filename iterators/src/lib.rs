@@ -10,7 +10,7 @@ impl Collatz {
 }
 
 impl Iterator for Collatz {
-    type Item = u64;
+    type Item = Collatz;
 
     fn next(&mut self) -> Option<Self::Item> {
         if self.v == 0 {
@@ -26,7 +26,8 @@ impl Iterator for Collatz {
             self.v = self.v * 3 + 1;
         }
 
-        Some(self.v)
+        // return a copy of the updated state so consumers can access `.v`
+        Some(*self)
     }
 }
 
