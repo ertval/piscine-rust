@@ -33,10 +33,10 @@ impl Iterator for Collatz {
 }
 
 pub fn collatz(n: u64) -> usize {
-    if n == 0 || n == 1 {
+    if n == 0 {
         return 0;
     }
-    Collatz::new(n).count() - 1
+    Collatz::new(n).count().saturating_sub(1)
 }
 
 #[cfg(test)]
@@ -67,9 +67,12 @@ mod tests {
         // Test that for n=16, we get 4 steps (transitions)
         assert_eq!(collatz(16), 4);
         
-        // Test the iterator count for various values
-        assert_eq!(Collatz::new(1).count(), 1);  // [Collatz{v: 1}]
-        assert_eq!(Collatz::new(2).count(), 2);  // [Collatz{v: 2}, Collatz{v: 1}]
-        assert_eq!(Collatz::new(4).count(), 3);  // [Collatz{v: 4}, Collatz{v: 2}, Collatz{v: 1}]
+        // Test the iterator count for various values - steps should be count - 1
+        assert_eq!(Collatz::new(1).count(), 1);  // [Collatz{v: 1}], 0 steps
+        assert_eq!(collatz(1), 0);  // 0 steps
+        assert_eq!(Collatz::new(2).count(), 2);  // [Collatz{v: 2}, Collatz{v: 1}], 1 step
+        assert_eq!(collatz(2), 1);  // 1 step
+        assert_eq!(Collatz::new(4).count(), 3);  // [Collatz{v: 4}, Collatz{v: 2}, Collatz{v: 1}], 2 steps
+        assert_eq!(collatz(4), 2);  // 2 steps
     }
 }
