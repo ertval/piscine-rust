@@ -1,12 +1,11 @@
 #[derive(Copy, Clone, Debug)]
 pub struct Collatz {
     pub v: u64,
-    first: bool,
 }
 
 impl Collatz {
     pub fn new(n: u64) -> Self {
-        Collatz { v: n, first: true }
+        Collatz { v: n }
     }
 }
 
@@ -18,21 +17,7 @@ impl Iterator for Collatz {
             return None;
         }
 
-        // Skip the first value (starting value)
-        if self.first {
-            self.first = false;
-            if self.v == 1 {
-                return None; // If starting with 1, no steps
-            }
-            // Compute first step
-            if self.v % 2 == 0 {
-                self.v = self.v / 2;
-            } else {
-                self.v = self.v * 3 + 1;
-            }
-        }
-
-        let current = Collatz { v: self.v, first: false };
+        let current = Collatz { v: self.v };
         
         // Prepare next value for the next call
         if self.v == 1 {
@@ -51,7 +36,7 @@ pub fn collatz(n: u64) -> usize {
     if n == 0 || n == 1 {
         return 0;
     }
-    Collatz::new(n).count()
+    Collatz::new(n).count() - 1
 }
 
 #[cfg(test)]
@@ -71,9 +56,9 @@ mod tests {
 
     #[test]
     fn test_iterator_behavior() {
-        // Test that the iterator yields Collatz structs with the sequence after the starting value
+        // Test that the iterator yields Collatz structs with the complete sequence including starting value
         let values: Vec<Collatz> = Collatz::new(16).collect();
-        let expected_values = vec![8, 4, 2, 1];
+        let expected_values = vec![16, 8, 4, 2, 1];
         assert_eq!(values.len(), expected_values.len());
         for (i, value) in values.iter().enumerate() {
             assert_eq!(value.v, expected_values[i]);
@@ -83,8 +68,8 @@ mod tests {
         assert_eq!(collatz(16), 4);
         
         // Test the iterator count for various values
-        assert_eq!(Collatz::new(1).count(), 0);  // No steps for 1
-        assert_eq!(Collatz::new(2).count(), 1);  // [Collatz{v: 1}]
-        assert_eq!(Collatz::new(4).count(), 2);  // [Collatz{v: 2}, Collatz{v: 1}]
+        assert_eq!(Collatz::new(1).count(), 1);  // [Collatz{v: 1}]
+        assert_eq!(Collatz::new(2).count(), 2);  // [Collatz{v: 2}, Collatz{v: 1}]
+        assert_eq!(Collatz::new(4).count(), 3);  // [Collatz{v: 4}, Collatz{v: 2}, Collatz{v: 1}]
     }
 }
