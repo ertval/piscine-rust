@@ -4,7 +4,8 @@
 /// Uses prefix and suffix products to run in O(n) time and O(n) extra space.
 pub fn get_products(arr: Vec<usize>) -> Vec<usize> {
     let n = arr.len();
-    if n == 0 {
+    // If there are fewer than 2 elements there are no "other" products to compute
+    if n <= 1 {
         return Vec::new();
     }
 
@@ -39,6 +40,7 @@ mod tests {
     #[test]
     fn test_empty_and_single() {
         assert_eq!(get_products(vec![]), vec![]);
-        assert_eq!(get_products(vec![5]), vec![1]);
+        // For a single-element input there are no "other" elements, return empty
+        assert_eq!(get_products(vec![5]), vec![]);
     }
 }
