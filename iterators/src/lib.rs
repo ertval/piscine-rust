@@ -13,21 +13,28 @@ impl Iterator for Collatz {
     type Item = Collatz;
 
     fn next(&mut self) -> Option<Self::Item> {
+        // If already finished or zero, no more items
         if self.v == 0 {
             return None;
         }
-        if self.v == 1 {
-            return None;
+
+        // Capture current value to return
+        let current = self.v;
+
+        // If current is 1, yield it and mark iterator finished on next call
+        if current == 1 {
+            self.v = 0;
+            return Some(Collatz { v: current });
         }
 
-        if self.v % 2 == 0 {
-            self.v = self.v / 2;
+        // Otherwise, compute next state and return the current state
+        if current % 2 == 0 {
+            self.v = current / 2;
         } else {
-            self.v = self.v * 3 + 1;
+            self.v = current * 3 + 1;
         }
 
-        // return a copy of the updated state so consumers can access `.v`
-        Some(*self)
+        Some(Collatz { v: current })
     }
 }
 
@@ -35,7 +42,9 @@ pub fn collatz(n: u64) -> usize {
     if n == 0 {
         return 0;
     }
-    Collatz::new(n).count()
+    let cnt = Collatz::new(n).count();
+    // iterator yields the starting value and includes 1, so steps = count - 1
+    cnt.saturating_sub(1)
 }
 
 #[cfg(test)]
