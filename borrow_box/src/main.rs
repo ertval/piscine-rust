@@ -1,4 +1,4 @@
-use box_recursion::*;
+use borrow_box::*;
 
 fn main() {
     let mut list = WorkEnvironment::new();

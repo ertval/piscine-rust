@@ -1,62 +1,45 @@
-#[derive(Debug, PartialEq, Clone)]
-pub enum Role {
-    CEO,
-    Manager,
-    Worker,
+#[derive(Debug, Clone, Eq, PartialEq)]
+pub struct GameSession {
+    pub id: u32,
+    pub p1: (String, u32),
+    pub p2: (String, u32),
+    pub nb_games: u32,
 }
 
-impl From<&str> for Role {
-    fn from(s: &str) -> Self {
-        match s {
-            "CEO" => Role::CEO,
-            "Manager" => Role::Manager,
-            _ => Role::Worker, // Default to Worker for any other string, including "Normal Worker"
+impl GameSession {
+    pub fn new(id: u32, p1_name: String, p2_name: String, nb_games: u32) -> GameSession {
+        GameSession {
+            id,
+            p1: (p1_name, 0),
+            p2: (p2_name, 0),
+            nb_games,
         }
     }
-}
 
-pub type Link = Option<Box<Worker>>;
-
-#[derive(Debug)]
-pub struct WorkEnvironment {
-    pub grade: Link,
-}
-
-#[derive(Debug)]
-pub struct Worker {
-    pub role: Role,
-    pub name: String,
-    pub next: Link,
-}
-
-impl WorkEnvironment {
-    pub fn new() -> Self {
-        WorkEnvironment { grade: None }
-    }
-
-    pub fn add_worker(&mut self, name: &str, role: &str) {
-        let new_worker = Box::new(Worker {
-            role: Role::from(role),
-            name: name.to_string(),
-            next: self.grade.take(),
-        });
-        self.grade = Some(new_worker);
-    }
-
-    pub fn remove_worker(&mut self) -> Option<String> {
-        if let Some(worker) = self.grade.take() {
-            self.grade = worker.next;
-            Some(worker.name)
+    pub fn read_winner(&self) -> Option<&(String, u32)> {
+        let win_score = (self.nb_games / 2) + 1;
+        if self.p1.1 >= win_score {
+            Some(&self.p1)
+        } else if self.p2.1 >= win_score {
+            Some(&self.p2)
         } else {
             None
         }
     }
 
-    pub fn last_worker(&self) -> Option<(String, Role)> {
-        if let Some(ref worker) = self.grade {
-            Some((worker.name.clone(), worker.role.clone()))
-        } else {
-            None
+    pub fn update_score(&mut self, user_name: &str) {
+        if self.read_winner().is_some() {
+            return;
         }
+
+        if self.p1.0 == user_name {
+            self.p1.1 += 1;
+        } else if self.p2.0 == user_name {
+            self.p2.1 += 1;
+        }
+    }
+
+    pub fn delete(self) -> String {
+        format!("game deleted: id -> {}", self.id)
     }
 }
