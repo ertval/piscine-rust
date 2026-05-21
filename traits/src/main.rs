@@ -11,11 +11,11 @@ fn main() {
     };
 
     let mut player1 = Player {
-        name: String::from("player1"),
+        name: "player1",
         strength: 1.0,
         score: 0,
         money: 0,
-        weapons: vec![String::from("knife")],
+        weapons: vec!["knife"],
     };
     println!("Before eating {:?}", player1);
     player1.eat(apple);

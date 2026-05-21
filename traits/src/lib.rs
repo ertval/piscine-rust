@@ -1,12 +1,12 @@
 use std::fmt;
 
 #[derive(Debug)]
-pub struct Player {
-    pub name: String,
+pub struct Player<'a> {
+    pub name: &'a str,
     pub strength: f64,
-    pub score: i32,
-    pub money: i32,
-    pub weapons: Vec<String>,
+    pub score: u32,
+    pub money: u32,
+    pub weapons: Vec<&'a str>,
 }
 
 pub struct Fruit {
@@ -22,8 +22,8 @@ pub trait Food {
     fn gives(&self) -> f64;
 }
 
-impl Player {
-    pub fn eat<T: Food>(&mut self, food: T) {
+impl Player<'_> {
+    pub fn eat(&mut self, food: impl Food) {
         self.strength += food.gives();
     }
 }
@@ -47,7 +47,7 @@ impl Food for Meat {
     }
 }
 
-impl fmt::Display for Player {
+impl fmt::Display for Player<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         // First line: player name
         writeln!(f, "{}", self.name)?;
@@ -105,11 +105,11 @@ mod tests {
     #[test]
     fn test_player_eat() {
         let mut player = Player {
-            name: String::from("TestPlayer"),
+            name: "TestPlayer",
             strength: 1.0,
             score: 0,
             money: 0,
-            weapons: vec![String::from("sword")],
+            weapons: vec!["sword"],
         };
 
         let apple = Fruit { weight_in_kg: 1.0 };
@@ -127,11 +127,11 @@ mod tests {
     #[test]
     fn test_player_display() {
         let player = Player {
-            name: String::from("player1"),
+            name: "player1",
             strength: 14.0,
             score: 0,
             money: 0,
-            weapons: vec![String::from("knife")],
+            weapons: vec!["knife"],
         };
 
         let output = format!("{}", player);
