@@ -12,7 +12,7 @@ pub enum Antigen {
 }
 
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Clone, Copy, Hash)]
-enum RhFactor {
+pub enum RhFactor {
     Positive,
     Negative,
 }
