@@ -1,8 +1,9 @@
 use std::cmp::{Ord, Ordering};
 use std::fmt::{self, Debug};
+use std::hash::Hash;
 use std::str::FromStr;
 
-#[derive(Debug, PartialEq, Eq, Clone, PartialOrd, Ord, Copy)]
+#[derive(Debug, PartialEq, Eq, Clone, PartialOrd, Ord, Copy, Hash)]
 pub enum Antigen {
     A,
     AB,
@@ -10,20 +11,20 @@ pub enum Antigen {
     O,
 }
 
-#[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Clone, Copy)]
-pub enum RhFactor {
+#[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Clone, Copy, Hash)]
+enum RhFactor {
     Positive,
     Negative,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Clone)]
+#[derive(PartialEq, Eq, PartialOrd, Clone, Copy, Hash)]
 pub struct BloodType {
     pub antigen: Antigen,
     pub rh_factor: RhFactor,
 }
 
 impl FromStr for Antigen {
-    type Err = String;
+    type Err = ();
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s.to_uppercase().as_str() {
@@ -31,29 +32,29 @@ impl FromStr for Antigen {
             "AB" => Ok(Antigen::AB),
             "B" => Ok(Antigen::B),
             "O" => Ok(Antigen::O),
-            _ => Err(format!("Invalid antigen: {}", s)),
+            _ => Err(()),
         }
     }
 }
 
 impl FromStr for RhFactor {
-    type Err = String;
+    type Err = ();
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "+" => Ok(RhFactor::Positive),
             "-" => Ok(RhFactor::Negative),
-            _ => Err(format!("Invalid Rh factor: {}", s)),
+            _ => Err(()),
         }
     }
 }
 
 impl FromStr for BloodType {
-    type Err = String;
+    type Err = ();
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         if s.len() < 2 {
-            return Err("Blood type string too short".to_string());
+            return Err(());
         }
 
         let rh_char = s.chars().last().unwrap();
@@ -93,7 +94,7 @@ impl Debug for BloodType {
 }
 
 impl BloodType {
-    pub fn can_receive_from(&self, other: &Self) -> bool {
+    pub fn can_receive_from(self, other: Self) -> bool {
         // Check Rh compatibility: can only receive from same or negative
         let rh_compatible = match (self.rh_factor, other.rh_factor) {
             (RhFactor::Positive, _) => true, // Positive can receive from both + and -
@@ -126,7 +127,7 @@ impl BloodType {
         }
     }
 
-    pub fn donors(&self) -> Vec<Self> {
+    pub fn donors(self) -> Vec<Self> {
         let all_types = [
             BloodType {
                 antigen: Antigen::O,
@@ -164,11 +165,11 @@ impl BloodType {
 
         all_types
             .into_iter()
-            .filter(|donor| self.can_receive_from(donor))
+            .filter(|donor| self.can_receive_from(*donor))
             .collect()
     }
 
-    pub fn recipients(&self) -> Vec<BloodType> {
+    pub fn recipients(self) -> Vec<BloodType> {
         let all_types = [
             BloodType {
                 antigen: Antigen::AB,
@@ -206,7 +207,7 @@ impl BloodType {
 
         all_types
             .into_iter()
-            .filter(|recipient| recipient.can_receive_from(self))
+            .filter(|recipient| (*recipient).can_receive_from(self))
             .collect()
     }
 }
