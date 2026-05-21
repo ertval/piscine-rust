@@ -27,18 +27,14 @@ impl<T: Scalar<Item = T>> Vector<T> {
         Vector(Vec::new())
     }
 
-    pub fn dot(&self, other: &Self) -> Option<T> {
+    pub fn dot(self, other: Self) -> Option<T> {
         if self.0.len() != other.0.len() {
             return None;
         }
 
-        if self.0.is_empty() {
-            return Some(T::zero());
-        }
-
         let mut result = T::zero();
-        for (a, b) in self.0.iter().zip(other.0.iter()) {
-            result = result + (*a * *b);
+        for (a, b) in self.0.into_iter().zip(other.0.into_iter()) {
+            result = result + (a * b);
         }
 
         Some(result)
@@ -61,7 +57,7 @@ mod tests {
         let vector_2: Vector<i64> = Vector(vec![4, -2, -1]);
 
         // 1*4 + 3*(-2) + (-5)*(-1) = 4 - 6 + 5 = 3
-        assert_eq!(vector_1.dot(&vector_2), Some(3));
+        assert_eq!(vector_1.dot(vector_2), Some(3));
     }
 
     #[test]
@@ -69,7 +65,7 @@ mod tests {
         let vector_1: Vector<i32> = Vector(vec![1, 2, 3]);
         let vector_2: Vector<i32> = Vector(vec![4, 5]);
 
-        assert_eq!(vector_1.dot(&vector_2), None);
+        assert_eq!(vector_1.dot(vector_2), None);
     }
 
     #[test]
@@ -77,7 +73,7 @@ mod tests {
         let vector_1: Vector<i32> = Vector(vec![]);
         let vector_2: Vector<i32> = Vector(vec![]);
 
-        assert_eq!(vector_1.dot(&vector_2), Some(0));
+        assert_eq!(vector_1.dot(vector_2), Some(0));
     }
 
     #[test]
@@ -113,7 +109,7 @@ mod tests {
         let vector_2: Vector<f64> = Vector(vec![2.0, 3.0]);
 
         // 1.5*2.0 + 2.5*3.0 = 3.0 + 7.5 = 10.5
-        assert_eq!(vector_1.dot(&vector_2), Some(10.5));
+        assert_eq!(vector_1.clone().dot(vector_2.clone()), Some(10.5));
 
         let result = vector_1 + vector_2;
         assert_eq!(result, Some(Vector(vec![3.5, 5.5])));
