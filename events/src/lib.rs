@@ -26,8 +26,6 @@ pub enum Event<'a> {
 
 impl fmt::Display for Notification {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        // Force colored output so tests capture ANSI color codes.
-        colored::control::set_override(true);
         let (r, g, b) = self.color;
         let colored = self.content.as_str().truecolor(r, g, b);
         write!(f, "({:?}, {}, {})", self.position, self.size, colored)
