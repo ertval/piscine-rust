@@ -4,6 +4,8 @@ use std::ops::{Add, Sub};
 #[derive(Debug, Clone, PartialEq)]
 pub struct Matrix<T>(pub Vec<Vec<T>>);
 
+pub use Matrix as Wrapper;
+
 impl<T: Scalar<Item = T> + Copy> Add for Matrix<T> {
     type Output = Option<Matrix<T>>;
 
