@@ -1,19 +1,15 @@
-use matrix_ops::Matrix;
+use matrix_ops::Wrapper;
 
 fn main() {
-    let matrix = Matrix(vec![vec![8, 1], vec![9, 1]]);
-    let matrix_2 = Matrix(vec![vec![1, 1], vec![1, 1]]);
+    let matrix = Wrapper::from([[8, 1], [9, 1]]);
+    let matrix_2 = Wrapper::from([[1, 1], [1, 1]]);
     println!("{:?}", matrix + matrix_2);
 
-    let matrix = Matrix(vec![vec![1, 3], vec![2, 5]]);
-    let matrix_2 = Matrix(vec![vec![3, 1], vec![1, 1]]);
+    let matrix = Wrapper::from([[1, 3], [2, 5]]);
+    let matrix_2 = Wrapper::from([[3, 1], [1, 1]]);
     println!("{:?}", matrix - matrix_2);
 
-    let matrix = Matrix(vec![vec![1, 1], vec![1, 1]]);
-    let matrix_2 = Matrix(vec![vec![1, 1, 3], vec![1, 1]]);
-    println!("{:?}", matrix - matrix_2);
-
-    let matrix = Matrix(vec![vec![1, 3], vec![9, 1]]);
-    let matrix_2 = Matrix(vec![vec![1, 1, 3], vec![1, 1]]);
-    println!("{:?}", matrix + matrix_2);
+    let matrix = Wrapper::from([[1, 2], [3, 4]]);
+    let matrix_2 = Wrapper::from([[5, 6], [7, 8]]);
+    println!("{:?}", matrix * matrix_2);
 }

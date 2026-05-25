@@ -1,66 +1,69 @@
 use lalgebra_scalar::Scalar;
-use std::ops::{Add, Sub};
+use matrix::Matrix;
+use std::ops::{Add, Mul, Sub};
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct Matrix<T>(pub Vec<Vec<T>>);
+pub struct Wrapper<T, const R: usize, const C: usize>(pub Matrix<T, R, C>);
 
-pub use Matrix as Wrapper;
-
-impl<T: Scalar<Item = T> + Copy> Add for Matrix<T> {
-    type Output = Option<Matrix<T>>;
-
-    fn add(self, other: Matrix<T>) -> Self::Output {
-        // Check if matrices have the same dimensions (including per-row lengths)
-        if self.0.len() != other.0.len() {
-            return None;
-        }
-
-        let mut result_data = Vec::new();
-
-        for i in 0..self.0.len() {
-            let a_row = &self.0[i];
-            let b_row = &other.0[i];
-            if a_row.len() != b_row.len() {
-                return None;
-            }
-            let mut row = Vec::new();
-            for j in 0..a_row.len() {
-                // copy values (T: Copy) and add
-                row.push(a_row[j] + b_row[j]);
-            }
-            result_data.push(row);
-        }
-
-        Some(Matrix(result_data))
+impl<T, const R: usize, const C: usize> From<[[T; C]; R]> for Wrapper<T, R, C> {
+    fn from(data: [[T; C]; R]) -> Self {
+        Wrapper(Matrix(data))
     }
 }
 
-impl<T: Scalar<Item = T> + Copy> Sub for Matrix<T> {
-    type Output = Option<Matrix<T>>;
+impl<T, const R: usize, const C: usize> Add for Wrapper<T, R, C>
+where
+    T: Scalar<Item = T> + Copy,
+{
+    type Output = Self;
 
-    fn sub(self, other: Matrix<T>) -> Self::Output {
-        // Check if matrices have the same dimensions (including per-row lengths)
-        if self.0.len() != other.0.len() {
-            return None;
-        }
-
-        let mut result_data = Vec::new();
-
-        for i in 0..self.0.len() {
-            let a_row = &self.0[i];
-            let b_row = &other.0[i];
-            if a_row.len() != b_row.len() {
-                return None;
+    fn add(self, rhs: Self) -> Self::Output {
+        let mut data = [[T::zero(); C]; R];
+        for r in 0..R {
+            for c in 0..C {
+                data[r][c] = self.0 .0[r][c] + rhs.0 .0[r][c];
             }
-            let mut row = Vec::new();
-            for j in 0..a_row.len() {
-                // copy values (T: Copy) and subtract
-                row.push(a_row[j] - b_row[j]);
-            }
-            result_data.push(row);
         }
+        Wrapper(Matrix(data))
+    }
+}
 
-        Some(Matrix(result_data))
+impl<T, const R: usize, const C: usize> Sub for Wrapper<T, R, C>
+where
+    T: Scalar<Item = T> + Copy,
+{
+    type Output = Self;
+
+    fn sub(self, rhs: Self) -> Self::Output {
+        let mut data = [[T::zero(); C]; R];
+        for r in 0..R {
+            for c in 0..C {
+                data[r][c] = self.0 .0[r][c] - rhs.0 .0[r][c];
+            }
+        }
+        Wrapper(Matrix(data))
+    }
+}
+
+impl<T, const R: usize, const C: usize, const K: usize> Mul<Wrapper<T, C, K>>
+    for Wrapper<T, R, C>
+where
+    T: Scalar<Item = T> + Copy,
+{
+    type Output = Wrapper<T, R, K>;
+
+    fn mul(self, rhs: Wrapper<T, C, K>) -> Self::Output {
+        let mut data = [[T::zero(); K]; R];
+        for i in 0..R {
+            for j in 0..K {
+                let mut sum = T::zero();
+                for k in 0..C {
+                    sum = sum + self.0 .0[i][k] * rhs.0 .0[k][j];
+                }
+                data[i][j] = sum;
+            }
+        }
+        Wrapper(Matrix(data))
     }
 }
 
@@ -70,37 +73,19 @@ mod tests {
 
     #[test]
     fn test_addition_same_dimensions() {
-        let matrix = Matrix(vec![vec![8, 1], vec![9, 1]]);
-        let matrix_2 = Matrix(vec![vec![1, 1], vec![1, 1]]);
-        let result = matrix + matrix_2;
-        assert!(result.is_some());
-        let result_matrix = result.unwrap();
-        assert_eq!(result_matrix.0, vec![vec![9, 2], vec![10, 2]]);
+        let result = Wrapper::from([[8, 1], [9, 1]]) + Wrapper::from([[1, 1], [1, 1]]);
+        assert_eq!(result, Wrapper::from([[9, 2], [10, 2]]));
     }
 
     #[test]
     fn test_subtraction_same_dimensions() {
-        let matrix = Matrix(vec![vec![1, 3], vec![2, 5]]);
-        let matrix_2 = Matrix(vec![vec![3, 1], vec![1, 1]]);
-        let result = matrix - matrix_2;
-        assert!(result.is_some());
-        let result_matrix = result.unwrap();
-        assert_eq!(result_matrix.0, vec![vec![-2, 2], vec![1, 4]]);
+        let result = Wrapper::from([[1, 3], [2, 5]]) - Wrapper::from([[3, 1], [1, 1]]);
+        assert_eq!(result, Wrapper::from([[-2, 2], [1, 4]]));
     }
 
     #[test]
-    fn test_addition_different_dimensions() {
-        let matrix = Matrix(vec![vec![1, 1], vec![1, 1]]);
-        let matrix_2 = Matrix(vec![vec![1, 1, 3], vec![1, 1]]);
-        let result = matrix + matrix_2;
-        assert!(result.is_none());
-    }
-
-    #[test]
-    fn test_subtraction_different_dimensions() {
-        let matrix = Matrix(vec![vec![1, 3], vec![9, 1]]);
-        let matrix_2 = Matrix(vec![vec![1, 1, 3], vec![1, 1]]);
-        let result = matrix - matrix_2;
-        assert!(result.is_none());
+    fn test_multiplication() {
+        let result = Wrapper::from([[1, 2], [3, 4]]) * Wrapper::from([[5, 6], [7, 8]]);
+        assert_eq!(result, Wrapper::from([[19, 22], [43, 50]]));
     }
 }
