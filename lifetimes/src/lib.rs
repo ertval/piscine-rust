@@ -1,14 +1,11 @@
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Person<'a> {
     pub name: &'a str,
-    pub age: u8,
+    pub age: u32,
 }
 
 impl<'a> Person<'a> {
-    pub fn new(name: &'a str) -> Person<'a> {
-        Person {
-            name,
-            age: 0,
-        }
+    pub fn new(name: &'a str) -> Self {
+        Person { name, age: 0 }
     }
 }
