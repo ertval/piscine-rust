@@ -38,8 +38,8 @@ impl<'a> Vehicle for Truck<'a> {
     }
 }
 
-pub fn all_models<'a>(list: Vec<&'a dyn Vehicle>) -> Vec<&'a str> {
-    list.into_iter().map(|v| v.model()).collect()
+pub fn all_models<'a, const N: usize>(list: [&'a dyn Vehicle; N]) -> [&'a str; N] {
+    std::array::from_fn(|i| list[i].model())
 }
 
 #[cfg(test)]
@@ -48,7 +48,7 @@ mod tests {
 
     #[test]
     fn collects_models() {
-        let vehicles: Vec<&dyn Vehicle> = vec![
+        let vehicles: [&dyn Vehicle; 2] = [
             &Car {
                 plate_nbr: "A3D5C7",
                 model: "Model 3",
@@ -64,6 +64,6 @@ mod tests {
             },
         ];
 
-        assert_eq!(all_models(vehicles), vec!["Model 3", "Ranger"]);
+        assert_eq!(all_models(vehicles), ["Model 3", "Ranger"]);
     }
 }
