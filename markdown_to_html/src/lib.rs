@@ -10,18 +10,20 @@ pub fn markdown_to_html(s: &str) -> String {
             (chunk, "")
         };
 
-        let converted = if let Some(content) = line.strip_prefix("### ") {
+        let (leading, rest) = split_leading_spaces(line);
+
+        let converted = if let Some(content) = rest.strip_prefix("### ") {
             let inner = render_inline(content, &mut strong_open, &mut em_open);
-            format!("<h3>{}</h3>", inner)
-        } else if let Some(content) = line.strip_prefix("## ") {
+            format!("{}<h3>{}</h3>", leading, inner)
+        } else if let Some(content) = rest.strip_prefix("## ") {
             let inner = render_inline(content, &mut strong_open, &mut em_open);
-            format!("<h2>{}</h2>", inner)
-        } else if let Some(content) = line.strip_prefix("# ") {
+            format!("{}<h2>{}</h2>", leading, inner)
+        } else if let Some(content) = rest.strip_prefix("# ") {
             let inner = render_inline(content, &mut strong_open, &mut em_open);
-            format!("<h1>{}</h1>", inner)
-        } else if let Some(content) = line.strip_prefix("> ") {
+            format!("{}<h1>{}</h1>", leading, inner)
+        } else if let Some(content) = rest.strip_prefix("> ") {
             let inner = render_inline(content, &mut strong_open, &mut em_open);
-            format!("<blockquote>{}</blockquote>", inner)
+            format!("{}<blockquote>{}</blockquote>", leading, inner)
         } else {
             render_inline(line, &mut strong_open, &mut em_open)
         };
@@ -30,7 +32,23 @@ pub fn markdown_to_html(s: &str) -> String {
         result.push_str(newline);
     }
 
+    if s.ends_with('\n') && !result.ends_with('\n') {
+        result.push('\n');
+    }
+
     result
+}
+
+fn split_leading_spaces(line: &str) -> (&str, &str) {
+    let mut idx = 0;
+    for (pos, ch) in line.char_indices() {
+        if ch == ' ' {
+            idx = pos + 1;
+        } else {
+            break;
+        }
+    }
+    (&line[..idx], &line[idx..])
 }
 
 fn render_inline(s: &str, strong_open: &mut bool, em_open: &mut bool) -> String {
