@@ -1,6 +1,9 @@
 use std::collections::HashMap;
 
-pub fn slices_to_map<'a, T, U>(keys: &'a [T], values: &'a [U]) -> HashMap<&'a T, &'a U> {
+pub fn slices_to_map<'a, T: Eq + std::hash::Hash, U>(
+    keys: &'a [T],
+    values: &'a [U],
+) -> HashMap<&'a T, &'a U> {
     keys.iter().zip(values.iter()).collect()
 }
 
