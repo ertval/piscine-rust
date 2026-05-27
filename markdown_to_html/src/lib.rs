@@ -3,6 +3,8 @@ pub fn markdown_to_html(s: &str) -> String {
     let mut strong_open = false;
     let mut em_open = false;
 
+    let mut last_line_block = false;
+
     for chunk in s.split_inclusive('\n') {
         let (line, newline) = if chunk.ends_with('\n') {
             (&chunk[..chunk.len() - 1], "\n")
@@ -12,16 +14,21 @@ pub fn markdown_to_html(s: &str) -> String {
 
         let (leading, rest) = split_leading_spaces(line);
 
+        let mut is_block = false;
         let converted = if let Some(content) = rest.strip_prefix("### ") {
+            is_block = true;
             let inner = render_inline(content, &mut strong_open, &mut em_open);
             format!("{}<h3>{}</h3>", leading, inner)
         } else if let Some(content) = rest.strip_prefix("## ") {
+            is_block = true;
             let inner = render_inline(content, &mut strong_open, &mut em_open);
             format!("{}<h2>{}</h2>", leading, inner)
         } else if let Some(content) = rest.strip_prefix("# ") {
+            is_block = true;
             let inner = render_inline(content, &mut strong_open, &mut em_open);
             format!("{}<h1>{}</h1>", leading, inner)
         } else if let Some(content) = rest.strip_prefix("> ") {
+            is_block = true;
             let inner = render_inline(content, &mut strong_open, &mut em_open);
             format!("{}<blockquote>{}</blockquote>", leading, inner)
         } else {
@@ -30,9 +37,14 @@ pub fn markdown_to_html(s: &str) -> String {
 
         result.push_str(&converted);
         result.push_str(newline);
+        last_line_block = is_block;
     }
 
-    if s.ends_with('\n') && !result.ends_with('\n') {
+    if s.ends_with('\n') {
+        if !result.ends_with('\n') {
+            result.push('\n');
+        }
+    } else if last_line_block {
         result.push('\n');
     }
 
