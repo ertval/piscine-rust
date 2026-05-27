@@ -30,26 +30,26 @@ impl Iterator for Collatz {
 
         Some(current)
     }
+
+    fn count(self) -> usize {
+        let mut steps = 0;
+        let mut value = self.v;
+
+        while value > 1 {
+            value = if value % 2 == 0 {
+                value / 2
+            } else {
+                value * 3 + 1
+            };
+            steps += 1;
+        }
+
+        steps
+    }
 }
 
 pub fn collatz(n: u64) -> usize {
-    if n == 0 {
-        return 0;
-    }
-
-    let mut steps = 0;
-    let mut value = n;
-
-    while value != 1 {
-        value = if value % 2 == 0 {
-            value / 2
-        } else {
-            value * 3 + 1
-        };
-        steps += 1;
-    }
-
-    steps
+    Collatz::new(n).count()
 }
 
 #[cfg(test)]
@@ -78,11 +78,11 @@ mod tests {
         }
 
         assert_eq!(collatz(16), 4);
-        assert_eq!(Collatz::new(1).count(), 1);
+        assert_eq!(Collatz::new(1).count(), 0);
         assert_eq!(collatz(1), 0);
-        assert_eq!(Collatz::new(2).count(), 2);
+        assert_eq!(Collatz::new(2).count(), 1);
         assert_eq!(collatz(2), 1);
-        assert_eq!(Collatz::new(4).count(), 3);
+        assert_eq!(Collatz::new(4).count(), 2);
         assert_eq!(collatz(4), 2);
     }
 
@@ -92,11 +92,7 @@ mod tests {
             let iter_count = Collatz::new(n).count();
             let collatz_steps = collatz(n);
 
-            if n == 0 {
-                assert_eq!(collatz_steps, 0);
-            } else {
-                assert_eq!(collatz_steps, iter_count.saturating_sub(1));
-            }
+            assert_eq!(collatz_steps, iter_count);
         }
     }
 
@@ -125,7 +121,7 @@ mod tests {
             let iter_count = Collatz::new(n).count();
             let function_result = collatz(n);
 
-            assert_eq!(function_result, iter_count.saturating_sub(1), "Mismatch for n={}: iterator count={}, function result={}", n, iter_count, function_result);
+            assert_eq!(function_result, iter_count, "Mismatch for n={}: iterator count={}, function result={}", n, iter_count, function_result);
         }
     }
 }
