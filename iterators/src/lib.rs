@@ -13,26 +13,43 @@ impl Iterator for Collatz {
     type Item = Collatz;
 
     fn next(&mut self) -> Option<Self::Item> {
-        if self.v <= 1 {
+        if self.v == 0 {
             return None;
         }
 
+        let current = Collatz { v: self.v };
         self.v = if self.v % 2 == 0 {
             self.v / 2
         } else {
             self.v * 3 + 1
         };
 
-        Some(Collatz { v: self.v })
+        if current.v == 1 {
+            self.v = 0;
+        }
+
+        Some(current)
     }
 }
 
 pub fn collatz(n: u64) -> usize {
     if n == 0 {
-        0
-    } else {
-        Collatz::new(n).count()
+        return 0;
     }
+
+    let mut steps = 0;
+    let mut value = n;
+
+    while value != 1 {
+        value = if value % 2 == 0 {
+            value / 2
+        } else {
+            value * 3 + 1
+        };
+        steps += 1;
+    }
+
+    steps
 }
 
 #[cfg(test)]
@@ -53,7 +70,7 @@ mod tests {
     #[test]
     fn test_iterator_behavior() {
         let values: Vec<Collatz> = Collatz::new(16).collect();
-        let expected_values = vec![8, 4, 2, 1];
+        let expected_values = vec![16, 8, 4, 2, 1];
 
         assert_eq!(values.len(), expected_values.len());
         for (i, value) in values.iter().enumerate() {
@@ -61,11 +78,11 @@ mod tests {
         }
 
         assert_eq!(collatz(16), 4);
-        assert_eq!(Collatz::new(1).count(), 0);
+        assert_eq!(Collatz::new(1).count(), 1);
         assert_eq!(collatz(1), 0);
-        assert_eq!(Collatz::new(2).count(), 1);
+        assert_eq!(Collatz::new(2).count(), 2);
         assert_eq!(collatz(2), 1);
-        assert_eq!(Collatz::new(4).count(), 2);
+        assert_eq!(Collatz::new(4).count(), 3);
         assert_eq!(collatz(4), 2);
     }
 
@@ -75,26 +92,30 @@ mod tests {
             let iter_count = Collatz::new(n).count();
             let collatz_steps = collatz(n);
 
-            assert_eq!(collatz_steps, iter_count);
+            if n == 0 {
+                assert_eq!(collatz_steps, 0);
+            } else {
+                assert_eq!(collatz_steps, iter_count.saturating_sub(1));
+            }
         }
     }
 
     #[test]
     fn test_specific_sequences() {
         let seq3: Vec<u64> = Collatz::new(3).map(|c| c.v).collect();
-        assert_eq!(seq3, vec![10, 5, 16, 8, 4, 2, 1]);
+        assert_eq!(seq3, vec![3, 10, 5, 16, 8, 4, 2, 1]);
         assert_eq!(collatz(3), 7);
 
         let seq5: Vec<u64> = Collatz::new(5).map(|c| c.v).collect();
-        assert_eq!(seq5, vec![16, 8, 4, 2, 1]);
+        assert_eq!(seq5, vec![5, 16, 8, 4, 2, 1]);
         assert_eq!(collatz(5), 5);
 
         let seq6: Vec<u64> = Collatz::new(6).map(|c| c.v).collect();
-        assert_eq!(seq6, vec![3, 10, 5, 16, 8, 4, 2, 1]);
+        assert_eq!(seq6, vec![6, 3, 10, 5, 16, 8, 4, 2, 1]);
         assert_eq!(collatz(6), 8);
 
         let seq7: Vec<u64> = Collatz::new(7).map(|c| c.v).collect();
-        assert_eq!(seq7.len(), 16);
+        assert_eq!(seq7.len(), 17);
         assert_eq!(collatz(7), 16);
     }
 
@@ -104,7 +125,7 @@ mod tests {
             let iter_count = Collatz::new(n).count();
             let function_result = collatz(n);
 
-            assert_eq!(function_result, iter_count, "Mismatch for n={}: iterator count={}, function result={}", n, iter_count, function_result);
+            assert_eq!(function_result, iter_count.saturating_sub(1), "Mismatch for n={}: iterator count={}, function result={}", n, iter_count, function_result);
         }
     }
 }
