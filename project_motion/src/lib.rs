@@ -31,12 +31,15 @@ impl Iterator for ThrowObject {
     fn next(&mut self) -> Option<Self::Item> {
         let next_time = self.time + 1.0;
         let gravity = 9.8_f32;
+        let round1 = |value: f32| (value * 10.0).round() / 10.0;
 
         let next_position = Object {
-            x: self.init_position.x + (self.init_velocity.x * next_time),
-            y: self.init_position.y
-                + (self.init_velocity.y * next_time)
-                - (0.5 * gravity * next_time * next_time),
+            x: round1(self.init_position.x + (self.init_velocity.x * next_time)),
+            y: round1(
+                self.init_position.y
+                    + (self.init_velocity.y * next_time)
+                    - (0.5 * gravity * next_time * next_time),
+            ),
         };
 
         if next_position.y <= 0.0 {
@@ -44,8 +47,8 @@ impl Iterator for ThrowObject {
         }
 
         let next_velocity = Object {
-            x: self.init_velocity.x,
-            y: self.init_velocity.y - (gravity * next_time),
+            x: round1(self.init_velocity.x),
+            y: round1(self.init_velocity.y - (gravity * next_time)),
         };
 
         self.actual_position = next_position;
